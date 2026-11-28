@@ -16,6 +16,7 @@ export function Checkbox({ checked, onChange, label, description, strikeWhenChec
     <label className="flex min-h-12 cursor-pointer items-center gap-3 py-1.5">
       <input
         type="checkbox"
+        name={typeof label === "string" ? label : undefined}
         className="peer sr-only"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}

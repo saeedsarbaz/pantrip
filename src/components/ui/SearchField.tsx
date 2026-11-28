@@ -26,6 +26,7 @@ export function SearchField({ value, onChange, placeholder, label, onEnter, auto
       <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" />
       <input
         type="search"
+        name="search"
         enterKeyHint="search"
         aria-label={label}
         value={value}

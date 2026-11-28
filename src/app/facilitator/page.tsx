@@ -118,6 +118,7 @@ export default function FacilitatorPage() {
         {manualCopy && (
           <textarea
             readOnly
+            name="event-log"
             value={manualCopy}
             aria-label="Event log as text"
             className="h-40 w-full rounded-xl border border-line p-2 font-mono text-xs"

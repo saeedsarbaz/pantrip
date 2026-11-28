@@ -111,6 +111,7 @@ export function MemberSheet({ member, onClose }: { member: Member; onClose: () =
             >
               <input
                 type="text"
+                name="dislike"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 autoFocus

@@ -57,6 +57,6 @@ Work through the milestones in order. Read `CLAUDE.md` first; it is the source o
 ## M6 – Deployment and report screenshots
 - [x] Production build passes; short `README.md` with how to run, deploy and use `/facilitator`
 - [x] Playwright script `scripts/screenshots.ts` (iPhone 13 viewport, device scale factor 2) that resets the state and saves a screenshot of every screen and sheet (F1–F8, F6 sheet, I1 member sheet, I2 "Already in your pantry", I4 share steps, "Under development" modal) to `screenshots/`
-- [ ] Final check of all four tasks on the deployed URL
+- [x] Final check of all four tasks on the deployed URL
 
 **Done when:** the app is live on Vercel and the screenshots for the report are generated.
