@@ -1,0 +1,136 @@
+import type { Dish } from "./types";
+
+// Seed dishes from CLAUDE.md. Do not change without checking the four test tasks.
+// "oil" and "salt" are "Always at home" basics, so they never count as missing while ticked on F7.
+export const DISHES: Dish[] = [
+  {
+    id: "menemen",
+    name: "Menemen",
+    minutes: 15,
+    servings: 4,
+    ingredients: [
+      { ingredientId: "eggs" },
+      { ingredientId: "fresh-tomatoes" },
+      { ingredientId: "green-pepper" },
+      { ingredientId: "onion" },
+      { ingredientId: "oil" },
+      { ingredientId: "salt" },
+    ],
+    needsPrep: false,
+    tags: [],
+    equipment: ["stove"],
+  },
+  {
+    id: "chicken-saute",
+    name: "Chicken sauté",
+    minutes: 25,
+    servings: 4,
+    ingredients: [
+      { ingredientId: "chicken" },
+      { ingredientId: "yoghurt" },
+      { ingredientId: "tomato-paste", substitutes: ["fresh-tomatoes", "pepper-paste"] },
+      { ingredientId: "bread" },
+      { ingredientId: "onion" },
+      { ingredientId: "oil" },
+    ],
+    needsPrep: false,
+    tags: [],
+    equipment: ["stove"],
+  },
+  {
+    id: "stuffed-courgette",
+    name: "Stuffed courgette",
+    minutes: 30,
+    servings: 4,
+    ingredients: [
+      { ingredientId: "courgette" },
+      { ingredientId: "rice" },
+      { ingredientId: "onion" },
+      { ingredientId: "fresh-tomatoes" },
+    ],
+    needsPrep: false,
+    tags: [],
+    equipment: ["oven"],
+  },
+  {
+    id: "spicy-lentil-soup",
+    name: "Spicy lentil soup",
+    minutes: 30,
+    servings: 4,
+    ingredients: [
+      { ingredientId: "red-lentils" },
+      { ingredientId: "onion" },
+      { ingredientId: "chilli-flakes" },
+    ],
+    needsPrep: false,
+    tags: ["spicy"],
+    equipment: ["stove"],
+  },
+  {
+    id: "potato-omelette",
+    name: "Potato omelette",
+    minutes: 20,
+    servings: 4,
+    ingredients: [
+      { ingredientId: "potatoes" },
+      { ingredientId: "eggs" },
+      { ingredientId: "onion" },
+      { ingredientId: "white-cheese" },
+      { ingredientId: "oil" },
+      { ingredientId: "salt" },
+    ],
+    needsPrep: false,
+    tags: [],
+    equipment: ["stove"],
+  },
+  {
+    id: "pasta-with-yoghurt",
+    name: "Pasta with yoghurt",
+    minutes: 20,
+    servings: 4,
+    ingredients: [
+      { ingredientId: "pasta" },
+      { ingredientId: "yoghurt" },
+      { ingredientId: "garlic" },
+    ],
+    needsPrep: false,
+    tags: [],
+    equipment: ["stove"],
+  },
+  {
+    id: "kofte-with-rice",
+    name: "Köfte with rice",
+    minutes: 40,
+    servings: 4,
+    ingredients: [
+      { ingredientId: "minced-meat" },
+      { ingredientId: "onion" },
+      { ingredientId: "rice" },
+      { ingredientId: "bread" },
+    ],
+    needsPrep: true,
+    prepNote: "Mince is frozen and needs thawing",
+    tags: [],
+    equipment: ["stove"],
+  },
+  {
+    id: "bean-stew",
+    name: "Bean stew",
+    minutes: 60,
+    servings: 4,
+    ingredients: [
+      { ingredientId: "dried-beans" },
+      { ingredientId: "onion" },
+      { ingredientId: "pepper-paste" },
+      { ingredientId: "rice" },
+    ],
+    needsPrep: true,
+    prepNote: "Beans need soaking",
+    tags: [],
+    equipment: ["stove"],
+  },
+];
+
+export function getDish(id: string): Dish | undefined {
+  return DISHES.find((d) => d.id === id);
+}

@@ -1,0 +1,77 @@
+"use client";
+
+import Link from "next/link";
+import { BellRing, ChefHat, ChevronRight, Settings } from "lucide-react";
+import { Screen } from "@/components/layout/Screen";
+import { usePantryActions } from "@/components/pantry/usePantryActions";
+import { ButtonLink } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { StarIcon, StarToggle } from "@/components/ui/Star";
+import { useUi } from "@/components/ui/UiProvider";
+import { ingredientName } from "@/data/ingredients";
+import { useStore } from "@/state/StoreProvider";
+
+// F1 Home (revision I5: "Use soon" lists exactly the starred pantry items)
+export default function HomePage() {
+  const { state } = useStore();
+  const pantry = usePantryActions();
+  const { showUnderDevelopment } = useUi();
+
+  const starred = state.pantry
+    .filter((p) => p.starred)
+    .sort((a, b) => ingredientName(a.ingredientId).localeCompare(ingredientName(b.ingredientId)));
+
+  return (
+    <Screen
+      title="Good evening"
+      tabBar
+      headerRight={
+        // Revision: visible text label next to the gear (one participant looked for it elsewhere).
+        <Link
+          href="/household"
+          className="flex min-h-11 items-center gap-1.5 rounded-full px-3 text-base font-semibold text-ink hover:bg-black/5"
+        >
+          <Settings aria-hidden className="size-6" />
+          Household
+        </Link>
+      }
+    >
+      <ButtonLink href="/tonight" size="lg" className="my-2" icon={<ChefHat aria-hidden className="size-6" />}>
+        What can I cook tonight?
+      </ButtonLink>
+
+      <Card>
+        <h2 className="mb-1 flex items-center gap-2 text-lg font-semibold text-ink">
+          <StarIcon /> Use soon
+        </h2>
+        {starred.length === 0 ? (
+          <p className="py-2 text-base text-muted">Star items in your pantry to see them here</p>
+        ) : (
+          <ul className="divide-y divide-line">
+            {starred.map((p) => {
+              const name = ingredientName(p.ingredientId);
+              return (
+                <li key={p.ingredientId} className="flex min-h-12 items-center gap-2">
+                  <span className="flex-1 text-base text-ink">{name}</span>
+                  <StarToggle starred itemName={name} onToggle={() => pantry.toggleStar(p.ingredientId)} />
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Card>
+
+      <button
+        type="button"
+        onClick={showUnderDevelopment}
+        className="flex min-h-16 items-center gap-3 rounded-3xl border border-line bg-surface p-4 text-left shadow-sm hover:bg-canvas"
+      >
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+          <BellRing aria-hidden className="size-5" />
+        </span>
+        <span className="flex-1 text-base text-ink">Reminder set: 21:00 – take out mince</span>
+        <ChevronRight aria-hidden className="size-5 text-muted" />
+      </button>
+    </Screen>
+  );
+}
