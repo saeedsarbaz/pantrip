@@ -38,7 +38,7 @@ Bottom tab bar on top-level screens: **Home**, **Pantry**, **List**. Secondary s
 | F4 | `/dishes` | Dishes | Summary line of the choices, e.g. "4 people · < 30 min · No prep". Dish cards: placeholder image, name, time, "Ready" (green) or "N missing" (amber), "Everyone eats" or "<Name> won't eat" (red), and "Uses: yoghurt ★" when the dish uses a starred item. |
 | F5 | `/dishes/[id]` | Dish detail | Placeholder image, name, time and "4 servings"; ingredient list: available items with a tick, missing items with a cross and a "Swap" link when a substitute exists at home; buttons "See recipe" and "Add all missing to list (N)". |
 | F6 | sheet on F5 | Swap | Bottom sheet "Swap tomato paste – you have:" listing substitutes from the pantry, plus "Keep as missing". |
-| F7 | `/household` | My household | "Who lives here?" list of members with their dislikes ("won't eat: courgette"); "+ Add member"; Kitchen equipment checkboxes (Oven, Stove, Microwave); "Always at home" checkboxes (Salt, Oil, Water); Save button. |
+| F7 | `/household` | My household | "Who lives here?" list of members with their dislikes in a short line under the name ("won't eat: courgette", or "No dislikes"); "+ Add member"; Kitchen equipment checkboxes (Oven, Stove, Microwave); "Always at home" checkboxes (Salt, Oil, Water). No page-level Save button: the checkboxes apply immediately, each with a toast that states the effect ("Oven unticked – dishes that need an oven are hidden"). Dislikes are edited in the member sheet (I1), which has its own Save; closing it with unsaved changes asks "Save changes?" (Save / Discard). |
 | F8 | `/list` | Shopping list | Items with a checkbox and the dish they came from in small text, e.g. "Bread (Chicken sauté)"; share area; "Order online" button; tab bar. |
 
 ## Revisions from the cognitive walkthrough (must be implemented)
@@ -84,7 +84,7 @@ The seed data is designed for the four test tasks. Do not change it without chec
 | T4 Set a household preference | "Your partner does not eat spicy food. Make sure the app knows this." | F1 → gear → F7 → Ahmet → add "spicy" → Save | "spicy" saved for Ahmet, toast shown, Spicy lentil soup shows "Ahmet won't eat" |
 
 ## Facilitator tools (hidden from participants)
-A route `/facilitator` (not linked anywhere in the UI) with buttons:
+A route `/facilitator` (not linked anywhere in the UI) with buttons. It can be opened by URL or, invisibly to participants, by tapping the "Good evening" title on Home five times within about two seconds (needed when the app runs full screen from the home screen):
 - "Reset everything" – restores the seed data and returns to Home.
 - "Start state for T1", "T2", "T3", "T4" – sets the state each task expects, so that a failed task does not affect the next one. T1–T2: seed data. T3: seed data plus chicken in the pantry. T4: seed data.
 - A simple event log (timestamped list of screen visits and actions since the last reset) with a "Clear log" button, to help the facilitator check paths after a session.

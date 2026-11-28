@@ -2,22 +2,31 @@
 
 import { useEffect, useId, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { actions } from "@/state/store";
 import { useCloseWhenHidden } from "./useCloseWhenHidden";
 
 interface BottomSheetProps {
   open: boolean;
-  /** Should only close the sheet (it is also called when the page is hidden). */
+  /** Backdrop, close button and Escape. Also called when the page is hidden, unless onHide is given. */
   onClose: () => void;
+  /** Called when the page is hidden (navigated away) – should close without asking anything. */
+  onHide?: () => void;
   title: ReactNode;
   children: ReactNode;
+  /** Name written to the event log when the sheet opens, e.g. "Swap tomato paste". */
+  logName: string;
   /** Optional sticky area at the bottom, e.g. a Save button. */
   footer?: ReactNode;
 }
 
 /** Sheet that slides up from the bottom over a dimmed background. Tap outside to close. */
-export function BottomSheet({ open, onClose, title, children, footer }: BottomSheetProps) {
+export function BottomSheet({ open, onClose, onHide, title, logName, children, footer }: BottomSheetProps) {
   const titleId = useId();
-  useCloseWhenHidden(open, onClose);
+  useCloseWhenHidden(open, onHide ?? onClose);
+
+  useEffect(() => {
+    if (open) actions.logEvent("visit", `Opened sheet: ${logName}`);
+  }, [open, logName]);
 
   useEffect(() => {
     if (!open) return;

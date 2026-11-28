@@ -4,6 +4,7 @@
 // shared "Under development" modal.
 
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
+import { actions } from "@/state/store";
 import { Toast, type ToastData } from "./Toast";
 import { UnderDevelopmentModal } from "./UnderDevelopmentModal";
 
@@ -12,8 +13,8 @@ const TOAST_MS = 2800;
 interface UiValue {
   /** Shows a short toast, e.g. showToast("Chicken added to your pantry"). */
   showToast: (message: string, action?: ToastData["action"]) => void;
-  /** Opens the shared "Under development" modal. */
-  showUnderDevelopment: () => void;
+  /** Opens the shared "Under development" modal; `source` (the button) is written to the event log. */
+  showUnderDevelopment: (source: string) => void;
 }
 
 const UiContext = createContext<UiValue | null>(null);
@@ -29,7 +30,10 @@ export function UiProvider({ children }: { children: ReactNode }) {
     timer.current = setTimeout(() => setToast(null), TOAST_MS);
   }, []);
 
-  const showUnderDevelopment = useCallback(() => setUnderDevOpen(true), []);
+  const showUnderDevelopment = useCallback((source: string) => {
+    actions.logEvent("action", `Tapped "${source}" → Under development`);
+    setUnderDevOpen(true);
+  }, []);
 
   return (
     <UiContext.Provider value={{ showToast, showUnderDevelopment }}>

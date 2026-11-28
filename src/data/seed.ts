@@ -43,7 +43,7 @@ function seedHousehold(): Household {
 }
 
 function seedShoppingList(): ShoppingItem[] {
-  return [{ id: "seed-milk", name: "Milk", ingredientId: "milk", checked: false }];
+  return [{ id: "seed-milk", name: "Milk", ingredientId: "milk", dishIds: [], checked: false }];
 }
 
 /** Returns a fresh copy of the seed state (never share object references). */

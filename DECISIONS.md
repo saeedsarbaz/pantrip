@@ -53,8 +53,58 @@ Updated at the end of every milestone. "(M1)" etc. marks the milestone in which 
 - **Basic ingredients (oil, salt) show a tick and "Always at home"** (M2). This explains why they never count as missing.
 - **Dishes that need thawing or soaking show what is needed, e.g. "Mince is frozen and needs thawing"** (M2). This gives the reason behind "Needs prep".
 - **"Add all missing to list (N)" and "See recipe" stay pinned at the bottom of the screen** (M2). The main action stays visible without scrolling.
-- **"Add all missing to list" is hidden when nothing is missing. After adding, it changes to "Missing items are on your list – View list"** (M2). This shows the result and prevents adding twice.
-- **Until the swap sheet is built in M3, the "Swap" link opens "Under development"** (M2, temporary).
+- **"Add all missing to list" is hidden when nothing is missing** (M2). There is nothing to add.
+- **The number in "Add all missing to list (N)" counts only items that are still missing and not on the list yet. When that is zero, the button reads "All missing items are on your list", is disabled, and has a "View list" link below** (M3). The button shows exactly what a tap will do and can never add something twice.
+- **An item counts as "on the list" even when it is ticked as bought** (M3). Ticking does not add the item to the pantry (see F8), so this keeps the rule simple.
+- **Choosing a substitute in the swap sheet closes it and shows "Swapped: Tomato paste → Fresh tomatoes"; "Keep as missing" closes it with a toast too** (M3). Every choice in the sheet gives visible feedback.
+- **The swapped row reads "Tomato paste → Fresh tomatoes" with a tick, and "Undo swap" sits on the line below** (M3). The swap stays readable on a phone-width screen.
+- **The swap sheet marks a substitute that is starred in the pantry with "★ use first"** (M3). It points the participant towards items that should be used soon (I5).
+- **Swaps are saved per dish, so the count on F4 and F5 stays updated after going back and after a reload** (M3). This is required for I3 and T3.
+
+## F7 My household
+- **One save model: kitchen equipment and "Always at home" checkboxes apply immediately, each with a toast that states the effect (e.g. "Oven unticked – dishes that need an oven are hidden", "Oil unticked – oil will count as missing"). The page-level Save button from the paper prototype is removed** (M4). Dislikes are saved in the member sheet, so a second Save on the page would mean two save models. Immediate feedback follows the walkthrough finding I1.
+- **Each member row shows "won't eat: courgette" in red, or "No dislikes"** (M4). The household's preferences are visible without opening each member.
+- **The member sheet only applies changes when "Save" is tapped. Closing it with unsaved changes (backdrop, close button, Escape or the phone's back gesture) asks "Save changes?" with "Save" and "Discard"; tapping outside that dialog returns to the sheet** (M4). Changes are never lost or applied by accident.
+- **With no unsaved changes, the back gesture closes the member sheet and stays on F7; the next back gesture leaves the page** (M4). This matches how sheets behave in phone apps.
+- **"+ Add" opens a text field plus suggestion chips (spicy, courgette, mushroom, fish, onion, garlic). Free text is allowed and stored in lower case; suggestions already chosen are hidden** (M4). Participants can add their own words without creating duplicates.
+- **The save toast names only the newly added dislikes: "Saved. Spicy dishes will show 'Ahmet won't eat'.", or "Saved. Dishes with spicy or mushroom will show 'Ahmet won't eat'." for several. When dislikes are only removed it says "… will no longer show …"; with no changes it says "No changes to save"** (M4). The toast stays short and states the effect (I1).
+- **A dislike affects F4 only for members selected on F3** (M4). This follows the rule in `CLAUDE.md`. With Ahmet unselected, Spicy lentil soup shows "Everyone eats".
+
+## F8 Shopping list
+- **Ticking an item only marks it as bought on the list (struck through), with a toast. It is not added to the pantry** (M3). This keeps the prototype simple; moving bought items into the pantry is not part of any task.
+- **The list has one entry per ingredient. If a second dish needs an item that is already listed, that dish is added to the same entry, e.g. "Bread – Chicken sauté, Köfte with rice"** (M3). The same name never appears twice, while each dish's items can still be shared separately.
+- **The dish name is shown under the item in small text, not in brackets** (M3). This is easier to read in a checkbox row; the shared message still uses "Bread (Chicken sauté)".
+- **An empty list shows a short explanation of how to add items** (M3). This was planned for M5 but was needed with the new list.
+
+## Sharing the list (I4)
+- **Sharing runs as three steps in one sheet ("Share · step 1 of 3"), with a back arrow** (M3). Participants can see how far along they are and can correct a choice.
+- **Step 1 lists one "Only items for <dish>" option per dish on the list, then "Whole list". Each option shows the items it will send** (M3). Participants can see the result before choosing.
+- **Items ticked as bought are not shared; when nothing is left to buy, "Share…" is disabled with "Nothing left to buy right now"** (M3). Sending items that were already bought would be confusing.
+- **Recipients are the household members except "Me", shown with their role ("Partner")** (M3). You don't send the list to yourself.
+- **The preview reads "Sending to Ahmet via WhatsApp" above a neutral chat bubble ("Shopping list for Chicken sauté: • Bread"), with the note "This is a prototype: nothing is really sent." No WhatsApp logo or colours** (M3). The message looks realistic without copying another app's branding.
+- **After Send, the sheet closes, a "Sent to Ahmet" toast appears, and the share is written to the facilitator event log with the option, recipient and items** (M3). The facilitator can check afterwards exactly what was shared.
 
 ## Facilitator tools
 - **"Reset everything" clears the event log; the T1–T4 start states keep it** (M0). The facilitator can still review the whole session after moving to the next task.
+- **"Reset everything" and "Clear log" ask for confirmation first, and the dialog suggests copying the log beforehand. The start states apply straight away** (M5). Losing a session log by accident can't be undone; a start state is routine between tasks.
+- **Every button on the facilitator page leaves it with `replace`, so it disappears from the browser history and a participant's back gesture can never reach it. A "Back to the app without changes" button is included** (M5). The page must never be shown to a participant.
+- **The page is not linked from any participant screen. Its HTML is cached only as an empty shell; everything on it is read from the phone's own storage when it opens** (M5). Nothing from one session can be served to anyone else.
+- **Each log entry records the clock time, the screen (e.g. "F5 Chicken sauté") and the action. "Reset everything" and the start states are markers, and each event shows the time since the last marker ("+01:23")** (M5). Task durations can be checked against the stopwatch.
+- **The log records screen visits, sheet openings, F3 choices, swaps, list changes, each share step, saves on F7, and taps on "Under development" buttons with the button's name** (M5). The facilitator can reconstruct the path a participant took, including detours.
+- **"Copy log" copies plain text: a header line, then one tab-separated line per event (time, since start, screen, action). If the browser blocks copying, the text is shown in a box for manual copying** (M5). The text pastes cleanly into notes and into spreadsheets.
+- **Facilitator actions and visits to the facilitator page are not logged as participant actions; only the reset and start-state markers are** (M5). The log reflects only what the participant did.
+- **An identical screen visit logged twice within one second is recorded once** (M5). In development, React runs effects twice, which would otherwise double every visit.
+- **Hidden access: tapping the "Good evening" title on Home five times within two seconds opens /facilitator. The page also stays reachable by URL** (M6). When the app runs full screen from the home screen there is no address bar, and on an iPhone the home-screen app keeps its data separate from Safari, so the facilitator needs a way in from inside the app.
+- **The gesture gives no feedback: the title is not a button and shows no tap highlight, cursor change or text selection. Single, double and four quick taps, or five taps spread over more than two seconds, do nothing. The gesture is not logged** (M6). Participants must not notice it or trigger it by accident.
+- **Double-tap zoom is turned off for the whole app (`touch-action: manipulation`); pinch zoom still works** (M6). Fast taps on the title would otherwise zoom the page, which participants would notice.
+- **Each start state (T1–T4) rebuilds the complete seed state: pantry, stars, household (dislikes, equipment, basics), F3 choices (all four members, no time chip, "No prep" unticked), swaps and shopping list (T3 adds chicken). It then returns to Home; open sheets and search text on screens visited earlier are cleared. "Back to the app without changes" keeps the current state** (M6). A failed or unusual task must not affect the next one. Verified after changing all of these.
+
+## Screenshots (report)
+- **Screenshots use the full iPhone 13 screen (390 × 844) at device scale factor 2, rather than Playwright's "iPhone 13" browser viewport (390 × 664, which excludes the Safari toolbars)** (M6). This matches the design viewport in `CLAUDE.md` and the full-screen home-screen app used in the tests.
+- **Animations are turned off for screenshots, and toasts are captured only in images named "…-toast". Long lists (F2, F4) are captured as full-page images** (M6). The images are sharp, and toasts don't cover content unless that is the point of the image.
+- **File names are numbered in the order of the tasks and include the screen or revision ID (e.g. `18-F5-dish-detail-after-swap.png`, `05-I2-already-in-pantry.png`)** (M6). They can be used in the report in sequence.
+- **The script runs with Node's built-in TypeScript support, with no extra tool, and starts its own production server unless `BASE_URL` is given** (M6). This keeps dependencies minimal: Playwright is the only addition.
+
+## Accessibility
+- **All tappable elements are at least 44 × 44 px; icon-only buttons (back arrow, close, star, clear search, remove chip) have text labels for screen readers; avatar initials are hidden from screen readers** (M5). These were checked on every screen and sheet in the M5 audit.
+- **Text colours have at least 4.5:1 contrast: muted text #59645f on white, amber "missing" #b45309, red "won't eat" #b91c1c, and white on the green buttons #15803d** (M0–M5). This keeps text readable on the shared test phone.

@@ -50,6 +50,16 @@ export function membersWhoWontEat(state: AppState, dish: Dish, members: Member[]
   return members.filter((m) => m.dislikes.some((d) => used.has(normaliseDislike(d))));
 }
 
+/**
+ * Missing ingredients of a dish that "Add all missing to list" would add: still missing after
+ * swaps and not yet on the shopping list for this dish.
+ */
+export function missingNotOnList(state: AppState, dish: Dish): string[] {
+  return missingIngredientIds(state, dish).filter(
+    (id) => !state.shoppingList.some((item) => item.ingredientId === id && item.dishIds.includes(dish.id)),
+  );
+}
+
 // ---------- Dish suggestions (F4, F5) ----------
 
 export interface DishEvaluation {

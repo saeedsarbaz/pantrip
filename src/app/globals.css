@@ -26,6 +26,7 @@
 html {
   background: #e8ece6; /* visible around the phone column on wide screens */
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation; /* no double-tap zoom (pinch zoom still works) */
 }
 
 body {

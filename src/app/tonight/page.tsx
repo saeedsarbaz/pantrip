@@ -57,7 +57,7 @@ export default function TonightPage() {
             );
           })}
           <li>
-            <button type="button" onClick={showUnderDevelopment} className="flex w-14 flex-col items-center gap-1">
+            <button type="button" onClick={() => showUnderDevelopment("+ Add (Who's eating)")} className="flex w-14 flex-col items-center gap-1">
               <span className={`${avatarBase} border-2 border-dashed border-muted/50 text-muted`}>
                 <Plus aria-hidden className="size-6" />
               </span>

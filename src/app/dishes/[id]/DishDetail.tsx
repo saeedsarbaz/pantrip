@@ -1,21 +1,27 @@
 "use client";
 
-import { ArrowRight, BookOpen, Check, Clock, ShoppingCart, Snowflake, Utensils, X } from "lucide-react";
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowRight, BookOpen, Check, Clock, ShoppingCart, Snowflake, Undo2, Utensils, X } from "lucide-react";
 import { Screen } from "@/components/layout/Screen";
 import { DishImage } from "@/components/dishes/DishImage";
 import { DishStatus, UsesStarred } from "@/components/dishes/DishStatus";
+import { SwapSheet } from "@/components/dishes/SwapSheet";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useUi } from "@/components/ui/UiProvider";
 import { getDish } from "@/data/dishes";
 import { BASIC_NAMES, ingredientName } from "@/data/ingredients";
-import { evaluateDish, ingredientStatus } from "@/lib/cooking";
+import { evaluateDish, ingredientStatus, missingNotOnList } from "@/lib/cooking";
 import { useStore } from "@/state/StoreProvider";
 
-// F5 Dish detail (task T2; swap sheet F6 comes in M3)
+const iconCircle = "flex size-7 shrink-0 items-center justify-center rounded-full";
+
+// F5 Dish detail (tasks T2 and T3; swap sheet F6 and revision I3)
 export function DishDetail({ dishId }: { dishId: string }) {
-  const { state, addMissingToList } = useStore();
+  const { state, addMissingToList, setSwap, undoSwap, logEvent } = useStore();
   const { showToast, showUnderDevelopment } = useUi();
+  const [swapFor, setSwapFor] = useState<string | null>(null); // ingredient shown in the swap sheet
   const dish = getDish(dishId);
 
   if (!dish) {
@@ -28,18 +34,34 @@ export function DishDetail({ dishId }: { dishId: string }) {
 
   const evaluation = evaluateDish(state, dish);
   const missingCount = evaluation.missingIds.length;
-  const allMissingOnList =
-    missingCount > 0 &&
-    evaluation.missingIds.every((id) =>
-      state.shoppingList.some((item) => item.ingredientId === id && item.dishId === dish.id),
-    );
+  // Only still-missing items that are not on the list yet can be added (I3).
+  const toAdd = missingNotOnList(state, dish);
+
+  const swapStatus = swapFor ? ingredientStatus(state, dish, swapFor) : null;
+  const swapOptions = swapStatus?.kind === "missing" ? swapStatus.swapOptions : [];
 
   const addMissing = () => {
     const added = addMissingToList(dish.id);
-    showToast(
-      added.length > 0 ? `Added to your list: ${added.join(", ")}` : "Already on your list",
-      { label: "View list", href: "/list" },
-    );
+    showToast(`Added to your list: ${added.join(", ")}`, { label: "View list", href: "/list" });
+  };
+
+  const chooseSwap = (substituteId: string) => {
+    if (!swapFor) return;
+    setSwap(dish.id, swapFor, substituteId);
+    showToast(`Swapped: ${ingredientName(swapFor)} → ${ingredientName(substituteId)}`);
+    setSwapFor(null);
+  };
+
+  const keepMissing = () => {
+    if (!swapFor) return;
+    logEvent("action", `Kept ${ingredientName(swapFor)} as missing (${dish.name})`);
+    showToast(`${ingredientName(swapFor)} kept as missing`);
+    setSwapFor(null);
+  };
+
+  const undo = (ingredientId: string) => {
+    undoSwap(dish.id, ingredientId);
+    showToast(`Swap undone – ${ingredientName(ingredientId)} is missing again`);
   };
 
   return (
@@ -70,12 +92,11 @@ export function DishDetail({ dishId }: { dishId: string }) {
           {dish.ingredients.map(({ ingredientId }) => {
             const status = ingredientStatus(state, dish, ingredientId);
             const name = ingredientName(ingredientId);
-            const isBasic = ingredientId in BASIC_NAMES;
 
             if (status.kind === "missing") {
               return (
                 <li key={ingredientId} className="flex min-h-13 items-center gap-3 px-2">
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-red-50 text-wont-eat">
+                  <span className={`${iconCircle} bg-red-50 text-wont-eat`}>
                     <X aria-hidden className="size-4" strokeWidth={3} />
                   </span>
                   <span className="flex flex-1 flex-col">
@@ -85,7 +106,7 @@ export function DishDetail({ dishId }: { dishId: string }) {
                   {status.swapOptions.length > 0 && (
                     <button
                       type="button"
-                      onClick={showUnderDevelopment}
+                      onClick={() => setSwapFor(ingredientId)}
                       className="min-h-11 rounded-xl px-3 text-base font-semibold text-brand-700 underline underline-offset-4 hover:bg-brand-50"
                     >
                       Swap
@@ -95,21 +116,38 @@ export function DishDetail({ dishId }: { dishId: string }) {
               );
             }
 
+            if (status.kind === "swapped") {
+              // I3: "Tomato paste → Fresh tomatoes" with a tick, and the swap can be undone.
+              return (
+                <li key={ingredientId} className="flex min-h-13 items-center gap-3 px-2">
+                  <span className={`${iconCircle} bg-brand-50 text-ready`}>
+                    <Check aria-hidden className="size-4" strokeWidth={3} />
+                  </span>
+                  <span className="flex flex-1 flex-col">
+                    <span className="flex flex-wrap items-center gap-x-1 text-base text-ink">
+                      {name} <ArrowRight aria-label="swapped for" className="size-4" />{" "}
+                      <span className="font-semibold">{ingredientName(status.substituteId)}</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => undo(ingredientId)}
+                      className="-ml-2 flex min-h-11 w-fit items-center gap-1 rounded-xl px-2 text-sm font-semibold text-muted hover:bg-canvas hover:text-ink"
+                    >
+                      <Undo2 aria-hidden className="size-4" /> Undo swap
+                    </button>
+                  </span>
+                </li>
+              );
+            }
+
             return (
               <li key={ingredientId} className="flex min-h-13 items-center gap-3 px-2">
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-50 text-ready">
+                <span className={`${iconCircle} bg-brand-50 text-ready`}>
                   <Check aria-hidden className="size-4" strokeWidth={3} />
                 </span>
                 <span className="flex flex-1 flex-col">
-                  {status.kind === "swapped" ? (
-                    <span className="flex items-center gap-1 text-base text-ink">
-                      {name} <ArrowRight aria-label="swapped for" className="size-4" />{" "}
-                      {ingredientName(status.substituteId)}
-                    </span>
-                  ) : (
-                    <span className="text-base text-ink">{name}</span>
-                  )}
-                  {isBasic && <span className="text-sm text-muted">Always at home</span>}
+                  <span className="text-base text-ink">{name}</span>
+                  {ingredientId in BASIC_NAMES && <span className="text-sm text-muted">Always at home</span>}
                 </span>
               </li>
             );
@@ -119,19 +157,33 @@ export function DishDetail({ dishId }: { dishId: string }) {
 
       <div className="sticky bottom-0 -mx-4 mt-auto flex flex-col gap-2 bg-canvas/95 px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur">
         {missingCount > 0 &&
-          (allMissingOnList ? (
-            <ButtonLink href="/list" variant="secondary" icon={<Check aria-hidden className="size-5" />}>
-              Missing items are on your list – View list
-            </ButtonLink>
-          ) : (
+          (toAdd.length > 0 ? (
             <Button onClick={addMissing} icon={<ShoppingCart aria-hidden className="size-5" />}>
-              Add all missing to list ({missingCount})
+              Add all missing to list ({toAdd.length})
             </Button>
+          ) : (
+            <div className="flex flex-col items-center gap-1">
+              <Button disabled icon={<Check aria-hidden className="size-5" />}>
+                All missing items are on your list
+              </Button>
+              <Link href="/list" className="flex min-h-11 items-center px-3 text-base font-semibold text-brand-700">
+                View list
+              </Link>
+            </div>
           ))}
-        <Button variant="secondary" onClick={showUnderDevelopment} icon={<BookOpen aria-hidden className="size-5" />}>
+        <Button variant="secondary" onClick={() => showUnderDevelopment("See recipe")} icon={<BookOpen aria-hidden className="size-5" />}>
           See recipe
         </Button>
       </div>
+
+      <SwapSheet
+        ingredientId={swapFor}
+        options={swapOptions}
+        state={state}
+        onChoose={chooseSwap}
+        onKeepMissing={keepMissing}
+        onClose={() => setSwapFor(null)}
+      />
     </Screen>
   );
 }

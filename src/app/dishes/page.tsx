@@ -28,7 +28,10 @@ export default function DishesPage() {
 
       {results.length === 0 ? (
         <Card className="flex flex-col items-center gap-3 py-8 text-center">
-          <p className="text-muted">No dishes match your choices. Try more time or turn off “No prep”.</p>
+          <p className="text-muted">
+            No dishes match your choices. Try more time, turn off “No prep”, or check the kitchen equipment in My
+            household.
+          </p>
           <ButtonLink href="/tonight" variant="secondary" fullWidth={false}>
             Change choices
           </ButtonLink>

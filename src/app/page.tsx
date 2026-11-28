@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useSecretTaps } from "@/components/useSecretTaps";
 import { BellRing, ChefHat, ChevronRight, Settings } from "lucide-react";
 import { Screen } from "@/components/layout/Screen";
 import { usePantryActions } from "@/components/pantry/usePantryActions";
@@ -16,6 +18,8 @@ export default function HomePage() {
   const { state } = useStore();
   const pantry = usePantryActions();
   const { showUnderDevelopment } = useUi();
+  const router = useRouter();
+  const openFacilitator = useSecretTaps(() => router.push("/facilitator"));
 
   const starred = state.pantry
     .filter((p) => p.starred)
@@ -23,7 +27,13 @@ export default function HomePage() {
 
   return (
     <Screen
-      title="Good evening"
+      title={
+        // Hidden facilitator access: 5 taps within 2 s on the greeting. Deliberately no
+        // button role, cursor, highlight or text selection, so participants notice nothing.
+        <span onClick={openFacilitator} className="select-none">
+          Good evening
+        </span>
+      }
       tabBar
       headerRight={
         // Revision: visible text label next to the gear (one participant looked for it elsewhere).
@@ -63,7 +73,7 @@ export default function HomePage() {
 
       <button
         type="button"
-        onClick={showUnderDevelopment}
+        onClick={() => showUnderDevelopment("Reminder card")}
         className="flex min-h-16 items-center gap-3 rounded-3xl border border-line bg-surface p-4 text-left shadow-sm hover:bg-canvas"
       >
         <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700">

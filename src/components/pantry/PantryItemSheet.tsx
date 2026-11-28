@@ -22,6 +22,7 @@ export function PantryItemSheet({ item, onClose }: { item: PantryItem | null; on
   return (
     <BottomSheet
       open={item !== null}
+      logName={`Pantry item ${ingredientName(id)}`}
       onClose={onClose}
       title={
         <span className="flex items-center gap-2">

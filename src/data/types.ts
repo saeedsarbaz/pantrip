@@ -52,7 +52,7 @@ export interface ShoppingItem {
   id: string;
   name: string;
   ingredientId?: string;
-  dishId?: string; // the dish the item came from, if any
+  dishIds: string[]; // dishes the item is needed for (empty = added without a dish, e.g. Milk)
   checked: boolean;
 }
 
@@ -70,7 +70,8 @@ export type Swaps = Record<string, Record<string, string>>;
 export interface LogEntry {
   id: string;
   time: string; // ISO timestamp
-  kind: "visit" | "action";
+  kind: "visit" | "action" | "start"; // "start" = Reset everything or a task start state
+  screen: string; // e.g. "F2 Pantry", the screen the participant was on
   text: string;
 }
 

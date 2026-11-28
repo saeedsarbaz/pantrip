@@ -31,32 +31,32 @@ Work through the milestones in order. Read `CLAUDE.md` first; it is the source o
 **Done when:** T2 can be completed, Stuffed courgette shows "Ayşe won't eat", and "No prep" hides Köfte with rice and Bean stew.
 
 ## M3 – Swap, Shopping list and Sharing (task T3; revisions I3, I4)
-- [ ] F6 Swap sheet with substitutes from the pantry and "Keep as missing"
-- [ ] I3: swapped row shows "Tomato paste → Fresh tomatoes" with a tick and "Undo swap"; missing counts update on F5 and on the F4 card
-- [ ] "Add all missing to list (N)" adds only still-missing items, tagged with the dish name, without duplicates; toast with a "View list" link
-- [ ] F8 Shopping list: checkboxes, dish names, "Order online" (Under development)
-- [ ] I4: Share flow – what to send (only this dish's items / whole list) → to whom (household members) → simulated message preview → Send → toast
+- [x] F6 Swap sheet with substitutes from the pantry and "Keep as missing"
+- [x] I3: swapped row shows "Tomato paste → Fresh tomatoes" with a tick and "Undo swap"; missing counts update on F5 and on the F4 card
+- [x] "Add all missing to list (N)" adds only still-missing items, tagged with the dish name, without duplicates; toast with a "View list" link
+- [x] F8 Shopping list: checkboxes, dish names, "Order online" (Under development)
+- [x] I4: Share flow – what to send (only this dish's items / whole list) → to whom (household members) → simulated message preview → Send → toast
 
 **Done when:** T3 can be completed from the T3 start state and only "Bread" is shared when "Only items for Chicken sauté" is chosen.
 
 ## M4 – My household (task T4; revision I1)
-- [ ] F7 My household: member list with dislikes, kitchen equipment and "Always at home" checkboxes, Save with toast; "+ Add member" opens "Under development"
-- [ ] I1: member sheet with removable dislike chips, "+ Add" with suggestions, Save; toast states the effect on suggestions
-- [ ] Changes to dislikes, equipment and basics immediately affect F4 (e.g. unticking Oven hides oven dishes if any; adding "spicy" for Ahmet marks Spicy lentil soup "Ahmet won't eat")
+- [x] F7 My household: member list with dislikes, kitchen equipment and "Always at home" checkboxes, Save with toast; "+ Add member" opens "Under development"
+- [x] I1: member sheet with removable dislike chips, "+ Add" with suggestions, Save; toast states the effect on suggestions
+- [x] Changes to dislikes, equipment and basics immediately affect F4 (e.g. unticking Oven hides oven dishes if any; adding "spicy" for Ahmet marks Spicy lentil soup "Ahmet won't eat")
 
 **Done when:** T4 can be completed and the effect is visible on F4.
 
 ## M5 – Facilitator tools and robustness
-- [ ] `/facilitator` page (not linked in the UI): Reset everything, start states for T1–T4, event log with timestamps and "Clear log"
-- [ ] Every visible button or link responds (action or "Under development"); no dead taps, no console errors
-- [ ] Empty states for an empty pantry, empty "Use soon", empty list and no matching dishes
-- [ ] Accessibility basics: 44 px tap targets, sufficient contrast, labels on icon buttons
+- [x] `/facilitator` page (not linked in the UI): Reset everything, start states for T1–T4, event log with timestamps and "Clear log"
+- [x] Every visible button or link responds (action or "Under development"); no dead taps, no console errors
+- [x] Empty states for an empty pantry, empty "Use soon", empty list and no matching dishes
+- [x] Accessibility basics: 44 px tap targets, sufficient contrast, labels on icon buttons
 
 **Done when:** each task can be started from its start state, and a full run T1 → T4 works on a phone-sized viewport without errors.
 
 ## M6 – Deployment and report screenshots
-- [ ] Production build passes; short `README.md` with how to run, deploy and use `/facilitator`
-- [ ] Playwright script `scripts/screenshots.ts` (iPhone 13 viewport, device scale factor 2) that resets the state and saves a screenshot of every screen and sheet (F1–F8, F6 sheet, I1 member sheet, I2 "Already in your pantry", I4 share steps, "Under development" modal) to `screenshots/`
+- [x] Production build passes; short `README.md` with how to run, deploy and use `/facilitator`
+- [x] Playwright script `scripts/screenshots.ts` (iPhone 13 viewport, device scale factor 2) that resets the state and saves a screenshot of every screen and sheet (F1–F8, F6 sheet, I1 member sheet, I2 "Already in your pantry", I4 share steps, "Under development" modal) to `screenshots/`
 - [ ] Final check of all four tasks on the deployed URL
 
 **Done when:** the app is live on Vercel and the screenshots for the report are generated.

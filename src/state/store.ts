@@ -6,7 +6,7 @@ import { getDish } from "@/data/dishes";
 import { ingredientName } from "@/data/ingredients";
 import { createSeedState } from "@/data/seed";
 import type { AppState, Basic, Equipment, LogEntry, TonightChoices } from "@/data/types";
-import { isInPantry, missingIngredientIds } from "@/lib/cooking";
+import { isInPantry, missingNotOnList } from "@/lib/cooking";
 
 export const STORAGE_KEY = "pantrip-state-v1";
 const MAX_LOG_ENTRIES = 500;
@@ -19,7 +19,14 @@ function load(): AppState {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as AppState;
-      if (parsed?.version === 1) return parsed;
+      if (parsed?.version === 1) {
+        // Lists saved before M3 had one optional `dishId` per item instead of `dishIds`.
+        parsed.shoppingList = parsed.shoppingList.map((item) => {
+          const old = item as typeof item & { dishId?: string };
+          return { ...item, dishIds: item.dishIds ?? (old.dishId ? [old.dishId] : []) };
+        });
+        return parsed;
+      }
     }
   } catch {
     // Corrupt or blocked storage: fall back to seed data.
@@ -56,12 +63,19 @@ function update(updater: (s: AppState) => AppState) {
   listeners.forEach((l) => l());
 }
 
+// The screen the participant is on, set by <ScreenTracker>; written into every log entry.
+let currentScreen = "F1 Home";
+export function setCurrentScreen(name: string) {
+  currentScreen = name;
+}
+
 let logCounter = 0;
 function withLog(s: AppState, kind: LogEntry["kind"], text: string): AppState {
   const entry: LogEntry = {
     id: `${Date.now()}-${logCounter++}`,
     time: new Date().toISOString(),
     kind,
+    screen: currentScreen,
     text,
   };
   return { ...s, log: [...s.log, entry].slice(-MAX_LOG_ENTRIES) };
@@ -131,14 +145,19 @@ export const actions = {
   // ---------- Tonight (F3) ----------
 
   setTonight(choices: Partial<TonightChoices>) {
-    update((s) => ({ ...s, tonight: { ...s.tonight, ...choices } }));
+    const parts: string[] = [];
+    if ("maxMinutes" in choices) parts.push(`time ${choices.maxMinutes ? `≤ ${choices.maxMinutes} min` : "any"}`);
+    if ("noPrep" in choices) parts.push(`no prep ${choices.noPrep ? "on" : "off"}`);
+    update((s) => withLog({ ...s, tonight: { ...s.tonight, ...choices } }, "action", `Tonight: ${parts.join(", ")}`));
   },
 
   toggleTonightMember(memberId: string) {
     update((s) => {
       const ids = s.tonight.memberIds;
-      const memberIds = ids.includes(memberId) ? ids.filter((id) => id !== memberId) : [...ids, memberId];
-      return { ...s, tonight: { ...s.tonight, memberIds } };
+      const selected = !ids.includes(memberId);
+      const memberIds = selected ? [...ids, memberId] : ids.filter((id) => id !== memberId);
+      const name = s.household.members.find((m) => m.id === memberId)?.name;
+      return withLog({ ...s, tonight: { ...s.tonight, memberIds } }, "action", `Tonight: ${name} ${selected ? "on" : "off"}`);
     });
   },
 
@@ -168,43 +187,42 @@ export const actions = {
 
   // ---------- Shopping list (F8) ----------
 
-  /** Adds the dish's still-missing items to the list (no duplicates). Returns the names added. */
+  /**
+   * Adds the dish's still-missing items to the list (I3: swapped items are not missing).
+   * Never creates a second entry for the same ingredient: if it is already on the list
+   * (e.g. for another dish), this dish is added to that entry. Returns the names added.
+   */
   addMissingToList(dishId: string): string[] {
     const dish = getDish(dishId);
     if (!dish) return [];
-    const s0 = getSnapshot();
-    const toAdd = missingIngredientIds(s0, dish).filter(
-      (id) => !s0.shoppingList.some((item) => item.ingredientId === id && item.dishId === dishId),
-    );
+    const toAdd = missingNotOnList(getSnapshot(), dish);
     if (toAdd.length === 0) return [];
     const names = toAdd.map(ingredientName);
-    update((s) =>
-      withLog(
-        {
-          ...s,
-          shoppingList: [
-            ...s.shoppingList,
-            ...toAdd.map((id) => ({
-              id: `${dishId}-${id}`,
-              name: ingredientName(id),
-              ingredientId: id,
-              dishId,
-              checked: false,
-            })),
-          ],
-        },
-        "action",
-        `Added to list: ${names.join(", ")} (${dish.name})`,
-      ),
-    );
+    update((s) => {
+      let list = s.shoppingList;
+      for (const id of toAdd) {
+        const existing = list.find((item) => item.ingredientId === id);
+        list = existing
+          ? list.map((item) => (item === existing ? { ...item, dishIds: [...item.dishIds, dishId] } : item))
+          : [...list, { id: `item-${id}`, name: ingredientName(id), ingredientId: id, dishIds: [dishId], checked: false }];
+      }
+      return withLog({ ...s, shoppingList: list }, "action", `Added to list: ${names.join(", ")} (${dish.name})`);
+    });
     return names;
   },
 
-  toggleListItem(itemId: string) {
-    update((s) => ({
-      ...s,
-      shoppingList: s.shoppingList.map((i) => (i.id === itemId ? { ...i, checked: !i.checked } : i)),
-    }));
+  /** Ticks an item as bought (or unticks it). Does not change the pantry. Returns the new value. */
+  toggleListItem(itemId: string): boolean {
+    const item = getSnapshot().shoppingList.find((i) => i.id === itemId);
+    const checked = !item?.checked;
+    update((s) =>
+      withLog(
+        { ...s, shoppingList: s.shoppingList.map((i) => (i.id === itemId ? { ...i, checked } : i)) },
+        "action",
+        `${checked ? "Ticked" : "Unticked"} ${item?.name} on the list`,
+      ),
+    );
+    return checked;
   },
 
   removeListItem(itemId: string) {
@@ -230,15 +248,40 @@ export const actions = {
     });
   },
 
-  saveKitchen(equipment: Record<Equipment, boolean>, basics: Record<Basic, boolean>) {
+  /** Kitchen equipment checkbox on F7 – applied immediately. */
+  setEquipment(key: Equipment, available: boolean) {
     update((s) =>
-      withLog({ ...s, household: { ...s.household, equipment, basics } }, "action", "Saved kitchen settings"),
+      withLog(
+        { ...s, household: { ...s.household, equipment: { ...s.household.equipment, [key]: available } } },
+        "action",
+        `${available ? "Ticked" : "Unticked"} ${key} (kitchen equipment)`,
+      ),
+    );
+  },
+
+  /** "Always at home" checkbox on F7 – applied immediately. */
+  setBasic(key: Basic, atHome: boolean) {
+    update((s) =>
+      withLog(
+        { ...s, household: { ...s.household, basics: { ...s.household.basics, [key]: atHome } } },
+        "action",
+        `${atHome ? "Ticked" : "Unticked"} ${key} (always at home)`,
+      ),
     );
   },
 
   // ---------- Event log (facilitator) ----------
 
   logEvent(kind: LogEntry["kind"], text: string) {
+    // Skip an identical visit logged within a second (React runs effects twice in development).
+    const last = getSnapshot().log.at(-1);
+    if (
+      kind === "visit" &&
+      last?.text === text &&
+      last.screen === currentScreen &&
+      Date.now() - Date.parse(last.time) < 1000
+    )
+      return;
     update((s) => withLog(s, kind, text));
   },
 
@@ -250,7 +293,7 @@ export const actions = {
 
   /** Restores the seed data (and clears the log). */
   reset() {
-    update(() => withLog(createSeedState(), "action", "Reset everything"));
+    update(() => withLog(createSeedState(), "start", "Reset everything"));
   },
 
   /**
@@ -263,7 +306,7 @@ export const actions = {
       if (task === "T3") {
         seed.pantry.push({ ingredientId: "chicken", starred: false, addedToday: true });
       }
-      return withLog(seed, "action", `Loaded start state for ${task}`);
+      return withLog(seed, "start", `Start state for ${task}`);
     });
   },
 };

@@ -39,7 +39,7 @@ export function AddIngredientSheet({ open, onClose, pantryIds, onPick }: AddIngr
   const customInPantry = pantryIds.has(customId);
 
   return (
-    <BottomSheet open={open} onClose={close} title="Add ingredient">
+    <BottomSheet open={open} onClose={close} title="Add ingredient" logName="Add ingredient">
       <div className="sticky top-0 z-10 bg-surface pt-1 pb-3">
         <SearchField
           value={query}
