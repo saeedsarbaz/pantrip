@@ -4,6 +4,12 @@ Pantrip helps households decide what to cook with ingredients they already have.
 
 [Home](screenshots/project3/home.png) · [Recipe and nutrition](screenshots/project3/dish-detail.png) · [Sharing preview](screenshots/project3/sharing-preview.png)
 
+Live prototype: [pantrip.saeedsarbaz.site](https://pantrip.saeedsarbaz.site/)
+
+## Edit with the group
+
+Create a branch from `project3-redesign`, make your changes, and open a pull request into `project3-redesign`. The repository owner reviews changes for the live Pantrip release.
+
 - `CLAUDE.md`: screens, revisions, seed data and the four test tasks (the specification)
 - `MILESTONES.md`: build plan and progress
 - `DECISIONS.md`: design decisions beyond the specification, for the report
